@@ -3,6 +3,8 @@
 Sayıları ve para tutarlarını Türkçe yazıya çevirir. Fatura, çek, senet ve makbuz için.
 Bağımlılık yok, sadece Python standart kütüphanesi.
 
+**Tarayıcıda dene:** https://westrox1337.github.io/tr-sayi-yazi/
+
 ```python
 from tr_sayi_yazi import yaziya, tutar_yaziya
 

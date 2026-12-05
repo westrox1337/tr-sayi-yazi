@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sayıyı yazıya çevir — tr-sayi-yazi</title>
+<meta name="description" content="Sayıları ve para tutarlarını Türkçe yazıya çevirin: fatura, çek ve senet için.">
+<style>
+  :root {
+    --zemin: #f6f5f2; --kart: #ffffff; --metin: #1d1d1b; --soluk: #6b6a66; --cizgi: #dcdad4;
+    --vurgu: #b3261e; --odak: #1d1d1b;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --zemin: #161615; --kart: #1f1f1d; --metin: #ecebe7; --soluk: #9c9a94; --cizgi: #34332f;
+            --vurgu: #ef6b5f; --odak: #ecebe7; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--zemin); color: var(--metin); line-height: 1.5; accent-color: var(--metin); }
+  main { max-width: 640px; margin: 0 auto; padding: 64px 20px 40px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .alt { color: var(--soluk); margin: 0 0 32px; }
+  .kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 24px; }
+  label[for="sayi"] { display: block; font-weight: 600; margin-bottom: 8px; }
+  input[type="text"] {
+    width: 100%; font: inherit; font-size: 24px; font-variant-numeric: tabular-nums;
+    padding: 12px 14px; border: 1px solid var(--cizgi); border-radius: 8px;
+    background: var(--zemin); color: var(--metin);
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--odak); outline-offset: 2px; }
+  .secenekler { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 24px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 16px; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .secenekler label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 32px; }
+  .sonuc { border-top: 1px solid var(--cizgi); padding-top: 20px; }
+  #cikti { font-size: 20px; margin: 0 0 16px; min-height: 30px; overflow-wrap: anywhere; }
+  #cikti.hata { color: var(--vurgu); font-size: 16px; }
+  button {
+    font: inherit; font-weight: 600; padding: 10px 16px; min-height: 44px; border-radius: 8px; cursor: pointer;
+    background: var(--metin); color: var(--kart); border: 0;
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .ornekler { margin-top: 32px; color: var(--soluk); font-size: 15px; }
+  .ornekler button {
+    background: none; color: var(--metin); border: 1px solid var(--cizgi); font-weight: 400;
+    padding: 4px 10px; min-height: 32px; margin: 4px 4px 0 0; font-variant-numeric: tabular-nums;
+  }
+  footer { margin-top: 48px; color: var(--soluk); font-size: 14px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sayıyı yazıya çevir</h1>
+  <p class="alt">Fatura, çek ve senet için Türkçe yazım. Her şey tarayıcında çalışır, hiçbir yere gönderilmez.</p>
+
+  <div class="kart">
+    <label for="sayi">Sayı ya da tutar</label>
+    <input id="sayi" type="text" inputmode="decimal" autocomplete="off" value="1.234,50" aria-describedby="cikti">
+
+    <div class="secenekler">
+      <fieldset>
+        <legend>Çevirme türü</legend>
+        <label><input type="radio" name="tur" value="tutar" checked> Para tutarı</label>
+        <label><input type="radio" name="tur" value="sayi"> Tam sayı</label>
+      </fieldset>
+      <label><input type="checkbox" id="bitisik"> Bitişik yaz (çek/senet)</label>
+    </div>
+
+    <div class="sonuc">
+      <p id="cikti" aria-live="polite"></p>
+      <button id="kopyala" type="button">Kopyala</button>
+    </div>
+  </div>
+
+  <div class="ornekler">
+    Örnekler:
+    <button type="button" data-ornek="1.000.000">1.000.000</button>
+    <button type="button" data-ornek="101000">101000</button>
+    <button type="button" data-ornek="0,75">0,75</button>
+    <button type="button" data-ornek="9,999">9,999</button>
+    <button type="button" data-ornek="-45">-45</button>
+  </div>
+
+  <footer>
+    Kaynak kodu ve Python kütüphanesi:
+    <a href="https://github.com/westrox1337/tr-sayi-yazi">github.com/westrox1337/tr-sayi-yazi</a>
+  </footer>
+</main>
+
+<script src="sayi-yazi.js"></script>
+<script>
+  const giris = document.getElementById("sayi"), cikti = document.getElementById("cikti"),
+        bitisik = document.getElementById("bitisik"), kopyala = document.getElementById("kopyala");
+
+  function guncelle() {
+    const tur = document.querySelector('input[name="tur"]:checked').value;
+    try {
+      cikti.textContent = tur === "tutar" ? SayiYazi.tutarYaziya(giris.value, bitisik.checked)
+                                          : SayiYazi.yaziya(giris.value, bitisik.checked);
+      cikti.classList.remove("hata");
+      kopyala.disabled = false;
+    } catch (e) {
+      cikti.textContent = giris.value.trim() ? e.message : "";
+      cikti.classList.add("hata");
+      kopyala.disabled = true;
+    }
+    kopyala.textContent = "Kopyala";
+  }
+
+  document.querySelectorAll("input").forEach(el => el.addEventListener("input", guncelle));
+  document.querySelectorAll("[data-ornek]").forEach(b => b.addEventListener("click", () => {
+    giris.value = b.dataset.ornek; guncelle(); giris.focus();
+  }));
+  kopyala.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(cikti.textContent); kopyala.textContent = "Kopyalandı"; }
+    catch { kopyala.textContent = "Kopyalanamadı"; }
+  });
+  guncelle();
+</script>
+</body>
+</html>
